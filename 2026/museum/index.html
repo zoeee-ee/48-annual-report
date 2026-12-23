@@ -427,6 +427,27 @@
   .progress-fill{ height:100%; width:0; border-radius:2px;
     background:linear-gradient(90deg,var(--gold-lo),var(--gold-hi)); transition:width .5s ease; }
   .page-count{ text-align:center; font-size:11.5px; letter-spacing:.3em; text-indent:.3em; color:var(--muted); margin-top:7px; font-variant-numeric:tabular-nums; }
+
+  /* === device-adaptive canvas (2026-12-23) === */
+  @media (min-width:900px){
+    .side-note{display:none !important}
+    .frame{width:min(1280px,97vw);height:min(100dvh,1080px);border-radius:22px}
+    .page-in{padding:76px clamp(48px,7vw,110px) 104px}
+    .page-in>*{width:100%;max-width:1020px;margin-left:auto;margin-right:auto}
+    h2.title{font-size:clamp(44px,4.6vw,64px)}
+    .cover-title{font-size:clamp(76px,8vw,118px)}
+    .cover-desc{font-size:19px;max-width:560px}
+    .bignum{font-size:clamp(120px,13vw,176px)}
+    .hall{font-size:14px}.plaque,.lead{font-size:18px}
+    .stat-grid{grid-template-columns:repeat(4,1fr)}
+    .ticket{max-width:520px;font-size:16px}
+    .music-note{font-size:14.5px;max-width:560px}
+    .tl-name{font-size:17px}.row{font-size:16px}
+  }
+  @media (min-width:641px) and (max-width:899px){
+    .frame{width:min(680px,100vw)}
+    .page-in{padding-left:48px;padding-right:48px}
+  }
 </style>
 </head>
 <body>
@@ -451,8 +472,8 @@
           <p class="cover-desc rise d2">本馆收藏宝宝这一年的 23 次线下相见：<br>从 1 月 31 日七七（黄宣绮）的星愿树，<br>到 12 月 20 日的 BEJ 巡演。</p>
           <div class="ticket rise d3"><span>入场券 · <b>2026 年度</b></span><span>广州 ⇄ 苏州</span><span>座位：<b>心里</b></span></div>
           <button class="enter-btn rise d3" id="enterBtn" type="button">凭证入馆</button>
-          <div class="cover-hint rise d4">入 馆 后 滑 动 翻 页</div>
-          <p class="music-note rise d4"><b>背景音乐：《闪耀的你》· Team B《不眠之夜》</b><br>在更加晴朗的日子里，见证一个闪耀的你——默认播放、循环，右上角可静音。</p>
+          <div class="cover-hint rise d4">点 击 入 馆 开 启 音 乐 · 滑 动 翻 页</div>
+          <p class="music-note rise d4"><b>背景音乐：《闪耀的你》· Team B《不眠之夜》</b><br>在更加晴朗的日子里，见证一个闪耀的你——点击「凭证入馆」开启音乐 · 循环播放，右上角可静音。</p>
         </div>
       </section>
 
@@ -1275,5 +1296,24 @@
   });
 })();
 </script>
-<script>(function(){var orig={};document.querySelectorAll('[src^="data:"],[href^="data:"]').forEach(function(e){var v=e.getAttribute('src')||e.getAttribute('href');if(v&&v.length>100&&!orig[v.slice(0,60)])orig[v.slice(0,60)]=v});var vals=Object.values(orig);document.querySelectorAll('[src^="data:,dup"],[href^="data:,dup"]').forEach(function(e){var a=e.hasAttribute('src')?'src':'href';var i=+e.getAttribute(a).slice(9);if(vals[i])e.setAttribute(a,vals[i])})})();</script></body>
+<script>(function(){var orig={};document.querySelectorAll('[src^="data:"],[href^="data:"]').forEach(function(e){var v=e.getAttribute('src')||e.getAttribute('href');if(v&&v.length>100&&!orig[v.slice(0,60)])orig[v.slice(0,60)]=v});var vals=Object.values(orig);document.querySelectorAll('[src^="data:,dup"],[href^="data:,dup"]').forEach(function(e){var a=e.hasAttribute('src')?'src':'href';var i=+e.getAttribute(a).slice(9);if(vals[i])e.setAttribute(a,vals[i])})})();</script>
+<script>
+/* mobile audio unlock: play() synchronously inside first user gesture */
+(function(){
+  var bgm=document.getElementById("bgm"), btn=document.getElementById("musicBtn"), enter=document.getElementById("enterBtn");
+  if(!bgm) return;
+  bgm.preload="auto"; try{bgm.load();}catch(e){}
+  function unlock(){
+    if(bgm.paused){
+      bgm.muted=false; bgm.volume=0.8;
+      var p=bgm.play(); if(p&&p.catch)p.catch(function(){});
+    }
+  }
+  ["touchstart","touchend","pointerdown","click"].forEach(function(ev){
+    document.addEventListener(ev,unlock,{capture:true,passive:true});
+  });
+  if(enter){ enter.addEventListener("touchstart",unlock,{passive:true}); enter.addEventListener("click",unlock); }
+})();
+</script>
+</body>
 </html>
