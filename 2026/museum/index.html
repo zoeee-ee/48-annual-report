@@ -88,7 +88,7 @@
   }
   .page-in{
     position:relative; z-index:1; flex:1; min-height:0; overflow-y:auto; overflow-x:hidden;
-    overscroll-behavior:contain; scrollbar-width:none;
+    overscroll-behavior:auto; touch-action:pan-y; scrollbar-width:none;
     padding:64px 34px 92px; display:flex; flex-direction:column;
   }
   .page-in::-webkit-scrollbar{ display:none; }
@@ -270,10 +270,11 @@
   .chart{ display:flex; align-items:flex-end; gap:4px; height:196px; margin-top:24px;
     border-bottom:2px solid rgba(233,184,76,.4); padding:0 1px; }
   .col{ flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; }
-  .col .val{ font-size:10.5px; font-weight:700; color:var(--gold-hi); margin-bottom:5px;
+  .col .val{ font-size:10px; letter-spacing:-.02em; font-weight:700; color:var(--gold-hi); margin-bottom:5px;
     font-variant-numeric:tabular-nums; white-space:nowrap; }
-  .col .stack{ width:100%; max-width:26px; display:flex; flex-direction:column-reverse;
+  .col .stack{ width:100%; max-width:26px; min-width:14px; display:block; flex:none;
     border-radius:5px 5px 0 0; overflow:hidden; transition:height .8s ease; }
+  .col .stack>div{ display:block; width:100%; }
   .seg-show{ background:linear-gradient(180deg,#f2c95c,#c98f22); }
   .seg-other{ background:#8a6a42; }
   .seg-spend{ background:linear-gradient(180deg,#e08a4e,#b45a24); }
@@ -306,8 +307,17 @@
   .qiqi-item p{ font-size:14.5px; color:#e9d9b4; line-height:1.75; margin-top:2px; }
 
   /* keywords */
-  .kw-cloud{ margin-top:34px; text-align:center; line-height:1.55; font-family:var(--serif); }
-  .kw{ display:inline-block; font-weight:900; margin:5px 9px; color:#e9d9b4; }
+  .kw-cloud{ margin-top:min(30px,3.2dvh); text-align:center; line-height:1.42; font-family:var(--serif); }
+  .kw{ display:inline-block; font-weight:900; margin:3px 8px; color:#e9d9b4;
+    font-size:calc(var(--s,30) * min(1px, .115dvh)); }
+  .page-in.kw-page{ padding-top:52px; padding-bottom:86px; justify-content:center; }
+  .kw-page .plaque{ margin-top:min(22px,2.6dvh); }
+  @media (max-height:760px){
+    .page-in.kw-page{ padding-top:44px; }
+    .kw-page h2.title{ font-size:clamp(25px,7vw,32px); }
+    .kw-page .hall{ margin-bottom:10px; }
+    .kw-page .plaque{ font-size:13.5px; line-height:1.7; padding:14px 16px; }
+  }
   .kw small{ font-size:.42em; color:var(--faint); font-family:var(--sans); vertical-align:super; }
   .kw.gold{ color:var(--gold); text-shadow:0 4px 22px rgba(233,184,76,.35); }
 
@@ -634,20 +644,20 @@
 
       <!-- 10 收藏偏好 -->
       <section class="page">
-        <div class="page-in center">
+        <div class="page-in center kw-page">
           <div class="hall rise">收藏偏好</div>
           <h2 class="title rise d1">你专挑有纪念<br>意义的场</h2>
           <div class="kw-cloud rise d2">
-            <span class="kw gold" style="font-size:42px">首演</span>
-            <span class="kw" style="font-size:34px">千秋乐</span>
-            <span class="kw gold" style="font-size:38px">周年<small>×2</small></span><br>
-            <span class="kw gold" style="font-size:46px">大握</span>
-            <span class="kw" style="font-size:30px">生诞<small>×2</small></span>
-            <span class="kw" style="font-size:32px">巡演<small>×4</small></span><br>
-            <span class="kw" style="font-size:26px">瑶光之迹<small>×3</small></span>
-            <span class="kw" style="font-size:26px">拾忆<small>×2</small></span>
-            <span class="kw gold" style="font-size:26px">心的旅程<small>×4</small></span>
-            <span class="kw" style="font-size:26px">TEAM G<small>×6</small></span>
+            <span class="kw gold" style="--s:42">首演</span>
+            <span class="kw" style="--s:34">千秋乐</span>
+            <span class="kw gold" style="--s:38">周年<small>×2</small></span><br>
+            <span class="kw gold" style="--s:46">大握</span>
+            <span class="kw" style="--s:30">生诞<small>×2</small></span>
+            <span class="kw" style="--s:32">巡演<small>×4</small></span><br>
+            <span class="kw" style="--s:26">瑶光之迹<small>×3</small></span>
+            <span class="kw" style="--s:26">拾忆<small>×2</small></span>
+            <span class="kw gold" style="--s:26">心的旅程<small>×4</small></span>
+            <span class="kw" style="--s:26">TEAM G<small>×6</small></span>
           </div>
           <div class="plaque rise d3">《瑶光之迹》看了 3 次，《心的旅程》公演+群握去了 4 次，TEAM G 相关 6 次。巡演接了 4 支队伍：HII、SII、BEJ B、BEJ E，广州站一场不落。是真爱无疑了。
             <span class="who">—— 馆长按语</span></div>
@@ -1068,23 +1078,24 @@
     chartEl.innerHTML = MONTHS.map(function(mo){
       if (mode === "count"){
         var total = mo.shows + mo.other;
-        var h = total / max * 100;
-        var showH = total ? mo.shows / total * 100 : 0;
+        var h = Math.round(total / max * 148);
+        var showH = total ? Math.round(h * mo.shows / total) : 0;
+        var otherH = h - showH;
         return '<div class="col"><div class="val">' + (total || "") + '</div>' +
-          '<div class="stack" style="height:' + h + '%">' +
-          '<div class="seg-show" style="height:' + showH + '%"></div>' +
-          '<div class="seg-other" style="height:' + (100 - showH) + '%"></div>' +
+          '<div class="stack" style="height:' + h + 'px">' +
+          (otherH ? '<div class="seg-other" style="height:' + otherH + 'px"></div>' : "") +
+          (showH ? '<div class="seg-show" style="height:' + showH + 'px"></div>' : "") +
           "</div></div>";
       }
-      var h2 = mo.spend / max * 100;
-      var label = mo.spend ? "¥" + Math.round(mo.spend) : "";
+      var h2 = Math.round(mo.spend / max * 148);
+      var label = mo.spend ? String(Math.round(mo.spend)) : "";
       return '<div class="col"><div class="val">' + label + '</div>' +
-        '<div class="stack" style="height:' + Math.max(h2, mo.spend ? 2 : 0) + '%">' +
+        '<div class="stack" style="height:' + (mo.spend ? Math.max(h2, 4) : 0) + 'px">' +
         '<div class="seg-spend" style="height:100%"></div></div></div>';
     }).join("");
     document.getElementById("chart-legend").innerHTML = mode === "count"
       ? '<span><i style="background:#e9b84c"></i>公演</span><span><i style="background:#8a6a42"></i>群握 / 合影 / 大握</span>'
-      : '<span><i style="background:#d97742"></i>已知花费（大握不含交通住宿）</span>';
+      : '<span><i style="background:#d97742"></i>已知花费 ¥（大握不含交通住宿）</span>';
     document.getElementById("peak-note").innerHTML = mode === "count"
       ? "最忙的是 <b>4 月</b>：4 场公演（含 4/24 G 队，七七在场）+ 2 次群握，一共去了 6 次。5 月 4 场公演（含 5/20《心的旅程》十周年赠票场）紧随其后。<span class=\"who\">—— 展柜说明牌</span>"
       : "花得最狠的是 <b>3 月</b>：¥1,360，占全年 41.5%——HII 黄牛票 368 + 合影券 888 + 瑶光 104，全挤在这一个月。4 月 6 次线下只花了 ¥367（4/24 票价未计），5 月 4 场公演 ¥352（含一场赠票）。<span class=\"who\">—— 展柜说明牌</span>";
@@ -1195,6 +1206,38 @@
     wheelLock = now;
     goTo(current + (e.deltaY > 0 ? 1 : -1));
   }, { passive: false });
+
+  /* touch: inner page scrolls first; continuing to swipe at its
+     top/bottom edge turns the page (fixes long pages trapping swipe) */
+  (function(){
+    var startY=0, lastY=0, edgeAcc=0, turned=false, tracking=false;
+    var frame=document.getElementById("frame");
+    frame.addEventListener("touchstart", function(e){
+      if (lightboxOpen() || e.touches.length!==1){ tracking=false; return; }
+      tracking=true; turned=false; edgeAcc=0;
+      startY=lastY=e.touches[0].clientY;
+    }, {passive:true});
+    frame.addEventListener("touchmove", function(e){
+      if (!tracking || turned || animating || e.touches.length!==1) return;
+      var y=e.touches[0].clientY, dy=lastY-y; lastY=y; /* dy>0 swipe up */
+      var inner=pages[current] ? pages[current].querySelector(".page-in") : null;
+      if (!inner) return;
+      var scrollable=inner.scrollHeight>inner.clientHeight+4;
+      var atBottom=!scrollable || inner.scrollTop+inner.clientHeight>=inner.scrollHeight-3;
+      var atTop=!scrollable || inner.scrollTop<=3;
+      if ((dy>0 && atBottom) || (dy<0 && atTop)){
+        edgeAcc+=dy;
+        if (Math.abs(edgeAcc)>56){
+          turned=true;
+          goTo(current+(edgeAcc>0?1:-1));
+        }
+      } else {
+        edgeAcc=0;
+      }
+    }, {passive:true});
+    frame.addEventListener("touchend", function(){ tracking=false; edgeAcc=0; }, {passive:true});
+    frame.addEventListener("touchcancel", function(){ tracking=false; edgeAcc=0; }, {passive:true});
+  })();
 
   /* ---------- background music: 《闪耀的你》Team B《不眠之夜》 ----------
      Real audio file provided by 宝宝 (embedded audio), looped, ON by default: try to autoplay as soon as the page
